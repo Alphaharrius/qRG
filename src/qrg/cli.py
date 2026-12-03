@@ -168,11 +168,14 @@ def format_run_list(entries: Sequence[RunEntry]) -> str:
     headers = ("#", "timestamp", "example", "mesh", "cycles", "latest", "status", "files")
     rows: list[tuple[str, ...]] = []
     for idx, entry in enumerate(entries, start=1):
-        files = "/".join(
-            part
-            for part, present in (("ckpt", entry.has_ckpt), ("html", entry.has_html))
-            if present
-        ) or "-"
+        files = (
+            "/".join(
+                part
+                for part, present in (("ckpt", entry.has_ckpt), ("html", entry.has_html))
+                if present
+            )
+            or "-"
+        )
         rows.append(
             (
                 str(idx),
@@ -220,17 +223,13 @@ def resolve_run(target: str, runs_dirs: Sequence[Path] | None = None) -> Path:
     if len(exact) == 1:
         return exact[0].directory
     if len(exact) > 1:
-        raise SystemExit(
-            f"Multiple runs match timestamp {target!r}; pass an explicit path."
-        )
+        raise SystemExit(f"Multiple runs match timestamp {target!r}; pass an explicit path.")
 
     prefixed = [e for e in entries if e.timestamp.startswith(target)]
     if len(prefixed) == 1:
         return prefixed[0].directory
     if len(prefixed) > 1:
-        raise SystemExit(
-            f"Multiple runs match prefix {target!r}; pass a full timestamp or path."
-        )
+        raise SystemExit(f"Multiple runs match prefix {target!r}; pass a full timestamp or path.")
 
     raise SystemExit(f"Could not find qRG run matching {target!r}")
 

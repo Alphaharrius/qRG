@@ -1517,7 +1517,11 @@ def render_payload_html(payload: Mapping[str, Any], *, title: str | None = None)
                 has_plots = True
                 break
     plotly = _plotly_js() if has_plots else ""
-    return _PAGE.replace("__TITLE__", page_title).replace("__DATA__", data).replace("__PLOTLY__", plotly)
+    return (
+        _PAGE.replace("__TITLE__", page_title)
+        .replace("__DATA__", data)
+        .replace("__PLOTLY__", plotly)
+    )
 
 
 def write_report(
@@ -1574,7 +1578,9 @@ def _nodes(root: Node) -> list[dict[str, Any]]:
         node_id = _node_id(node)
         parent_id = None if node.is_root() else _node_id(node.parent())
         is_wannier_split = "frozen" in node and "courier" in node
-        current_cycle = cycle_num + 1 if (not node.is_root() and node._key == "blocking") else cycle_num
+        current_cycle = (
+            cycle_num + 1 if (not node.is_root() and node._key == "blocking") else cycle_num
+        )
 
         raw_info = dict(node.info)
         error_obj = _normalize_error(raw_info.pop("error", None), step)
@@ -1607,7 +1613,9 @@ def _nodes(root: Node) -> list[dict[str, Any]]:
 
         if is_wannier_split:
             frozen_id = f"{node_id}/frozen"
-            found.append(_frozen_branch_entry(node, parent_id, frozen_id, frozen_raw, current_cycle))
+            found.append(
+                _frozen_branch_entry(node, parent_id, frozen_id, frozen_raw, current_cycle)
+            )
             courier_tensors = [
                 item for item in _tensors(node) if item["key"] in {OPERATOR, "courier"}
             ]
@@ -1636,7 +1644,10 @@ def _nodes(root: Node) -> list[dict[str, Any]]:
             )
         else:
             if error_obj is not None:
-                is_stop = bool(error_obj.get("interrupted")) or error_obj.get("type") == "KeyboardInterrupt"
+                is_stop = (
+                    bool(error_obj.get("interrupted"))
+                    or error_obj.get("type") == "KeyboardInterrupt"
+                )
                 s_label = f"STOP ({node.name})" if is_stop else f"ERROR ({node.name})"
             else:
                 s_label = node.name

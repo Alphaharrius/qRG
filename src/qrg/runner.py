@@ -521,9 +521,7 @@ def execute(
         else:
             saved_cycle, saved_step = resume_from
             has_full_history = layer_key(0, "root") in store.layers
-            root, anchor = rebuild_tree_through(
-                store, saved_cycle, saved_step, root_name=root_name
-            )
+            root, anchor = rebuild_tree_through(store, saved_cycle, saved_step, root_name=root_name)
             log(
                 f"resuming after {layer_key(saved_cycle, saved_step)}: "
                 f"H {operator_shape(anchor.operator())}"
@@ -564,9 +562,7 @@ def execute(
                 live_report=live_mode,
             )
             if not root.failed and error_node is None and flow_summary is not None:
-                summary_wanniers = (
-                    spine_wannier_nodes(root) if has_full_history else wannier_nodes
-                )
+                summary_wanniers = spine_wannier_nodes(root) if has_full_history else wannier_nodes
                 try:
                     flow_summary(
                         root,
@@ -824,8 +820,5 @@ def write_record(
 
     if not quiet:
         status = _run_status(error_node).upper()
-        log(
-            f"wrote report {report} ({report.stat().st_size / 1e6:.2f} MB) "
-            f"[status={status}]"
-        )
+        log(f"wrote report {report} ({report.stat().st_size / 1e6:.2f} MB) [status={status}]")
         log(f"wrote summary {summary_path}")

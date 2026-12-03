@@ -9,9 +9,20 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: qRG
     steps:
-      - name: Checkout
+      - name: Checkout qRG
         uses: actions/checkout@v4
+        with:
+          path: qRG
+
+      - name: Checkout qTen
+        uses: actions/checkout@v4
+        with:
+          repository: Alphaharrius/qTen
+          path: qten
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v6

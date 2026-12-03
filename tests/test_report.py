@@ -162,4 +162,3 @@ def test_report_supports_chern_badge_resumed_anchor_and_offline_academic_ui(
     assert "Focus (" in text
     assert "Full Tree" in text
     assert 'id="minimap"' in text
-

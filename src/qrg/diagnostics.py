@@ -5,6 +5,22 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any, TypeVar
 
+from .flow import (
+    attach_rg_flow_summary as attach_rg_flow_summary,
+)
+from .flow import (
+    record_cycle_windows as record_cycle_windows,
+)
+
+__all__ = [
+    "attach_rg_flow_summary",
+    "diagnostic",
+    "names",
+    "record_cycle_windows",
+    "run",
+    "unregister",
+]
+
 F = TypeVar("F", bound=Callable[..., Any])
 
 _DIAGNOSTICS: dict[str, Callable[..., Any]] = {}

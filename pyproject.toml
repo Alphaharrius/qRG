@@ -19,6 +19,9 @@ dependencies = [
   "plotly>=6.5.0",
   "qten>=0.5.0",
 ]
+
+[project.scripts]
+qrg = "qrg.cli:main"
 [project.optional-dependencies]
 cpu = [
   "torch>=2.7.0",

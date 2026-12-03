@@ -127,3 +127,39 @@ def test_report_renders_error_block_and_auto_selects_it(tmp_path: Path) -> None:
     assert err_entry["badge"] == "ERROR · RuntimeError"
     assert "Multiplet split at -26" in err_entry["error"]["message"]
     assert "RuntimeError" in err_entry["error"]["traceback"]
+
+
+def test_report_supports_chern_badge_resumed_anchor_and_offline_academic_ui(
+    tmp_path: Path,
+) -> None:
+    root = Node.new(name="haldane", operator=_fake("H", (16, 2, 2)))
+    root.record("chern", -1)
+    root.record("direct_gap", 0.52)
+    root.record("resumed_anchor", True)
+    root.record("resumed_from_step", "root")
+    root.record(
+        "hopping_decay",
+        {
+            "xi": 1.23,
+            "bonds": {"t1_nn": 1.0, "t2_nnn_im": 0.2},
+            "shells": [{"shell": 1, "max_t": 1.0}, {"shell": 2, "max_t": 0.2}],
+        },
+    )
+    page = root.report(tmp_path / "chern.html")
+    text = page.read_text(encoding="utf-8")
+    payload = _extract_payload(text)
+    entry = payload["nodes"][0]
+    assert entry["resumed_anchor"] is True
+    assert entry["error"] is None
+    assert "C = -1" in entry["badge"]
+    assert "gap 0.520" in entry["badge"]
+
+    # Check offline self-contained UI elements
+    assert "https://cdn" not in text
+    assert "tailwindcss" not in text
+    assert "Flow Overview" in text
+    assert "Decay & MV" in text
+    assert "Focus (" in text
+    assert "Full Tree" in text
+    assert 'id="minimap"' in text
+

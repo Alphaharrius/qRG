@@ -247,14 +247,41 @@ def operator_shape(operator: object) -> tuple[int, ...]:
     return tuple(int(size) for size in data.shape)
 
 
+_BLAS_CONTROLLER: Any = None
+_BLAS_LIMIT: Any = None
+
+
 def apply_threads(threads: int | None) -> None:
-    """Limit this process before the first large contraction."""
+    """Limit torch intra-op threads and loaded BLAS pools to ``threads``.
+
+    NumPy's OpenBLAS is loaded before the scan, then capped with
+    ``threadpoolctl``. The limiter is retained so the pool does not return to
+    the full machine width when this function returns. A later call replaces
+    that limiter without restoring its snapshot: the snapshot also contains
+    OpenMP counts owned by ``torch.set_num_threads``.
+    """
     if threads is None:
         return
-    import torch
+    import importlib
 
+    import torch
+    from threadpoolctl import ThreadpoolController
+
+    global _BLAS_CONTROLLER, _BLAS_LIMIT
+    importlib.import_module("numpy")
     torch.set_num_threads(threads)
-    log(f"torch threads {torch.get_num_threads()}")
+    if _BLAS_CONTROLLER is None:
+        _BLAS_CONTROLLER = ThreadpoolController()
+    _BLAS_LIMIT = _BLAS_CONTROLLER.limit(limits=threads, user_api="blas")
+    blas = [
+        int(info["num_threads"])
+        for info in _BLAS_CONTROLLER.info()
+        if info.get("user_api") == "blas" and info.get("num_threads") is not None
+    ]
+    if blas:
+        log(f"torch threads {torch.get_num_threads()}; blas threads {max(blas)}")
+    else:
+        log(f"torch threads {torch.get_num_threads()}")
 
 
 def layer_sort_key(key: str) -> tuple[int, int]:

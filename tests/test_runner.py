@@ -11,6 +11,7 @@ from qrg import Node
 from qrg.runner import (
     RUN_FORMAT,
     RunStore,
+    apply_threads,
     close_logging,
     configure_logging,
     execute,
@@ -252,3 +253,25 @@ def test_resume_rebuilds_full_history_chain_and_marks_resumed_anchor(tmp_path: P
     assert anchor["resumed_anchor"] is True
     assert anchor["error"] is None
     assert anchor["role"] != "error"
+
+
+def test_apply_threads_caps_blas_with_torch() -> None:
+    import torch
+    from threadpoolctl import ThreadpoolController
+
+    previous = torch.get_num_threads()
+    try:
+        apply_threads(None)
+        assert torch.get_num_threads() == previous
+        apply_threads(2)
+        assert torch.get_num_threads() == 2
+        blas = [
+            int(info["num_threads"])
+            for info in ThreadpoolController().info()
+            if info.get("user_api") == "blas" and info.get("num_threads") is not None
+        ]
+        assert blas
+        assert set(blas) == {2}
+    finally:
+        apply_threads(previous)
+        assert torch.get_num_threads() == previous

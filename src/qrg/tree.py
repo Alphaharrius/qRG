@@ -319,6 +319,8 @@ class Node(Mapping[str, TensorLike], qten.plottings.Plottable):
             backend = "matplotlib" if method == "tree" else "plotly"
         figure = super().plot(method, backend, *args, **kwargs)
         if export is not None:
+            if not isinstance(export, (str, Path)):
+                raise TypeError(f"export must be a path, got {type(export)!r}")
             saved = _export_figure(figure, export)
             self._remember(
                 {

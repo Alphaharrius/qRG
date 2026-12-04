@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from qrg import Node
 from qrg.runner import (
@@ -23,7 +23,7 @@ from qrg.runner import (
     parse_layer_key,
 )
 from qrg.strat import register, unregister
-from qrg.tree import Branch, Strategy
+from qrg.tree import Branch, Strategy, TensorLike
 
 
 class _FakeData:
@@ -46,13 +46,14 @@ def _extract_payload(html_text: str) -> dict[str, Any]:
         re.S,
     )
     assert match is not None
-    return json.loads(match.group(1))
+    payload: dict[str, Any] = json.loads(match.group(1))
+    return payload
 
 
 def test_layer_keys_and_the_checkpoint_format(tmp_path: Path) -> None:
     assert parse_layer_key("0:root") == (0, "root")
     assert next_step(1, "wannier") == (1, "upscale")
-    root = Node.new(name="model", operator=_PickleTensor("primitive"))
+    root = Node.new(name="model", operator=cast(TensorLike, _PickleTensor("primitive")))
     root.record("direct_gap", 0.2)
     store = RunStore(tmp_path, config={"shape": [2, 2, 2], "delta_t1": "2/5"})
     store.add_layer(root, 0, "root")
@@ -61,7 +62,7 @@ def test_layer_keys_and_the_checkpoint_format(tmp_path: Path) -> None:
     assert loaded.payload()["format"] == RUN_FORMAT == "qrg.run"
     assert loaded.latest == {"cycle": 0, "step": "root"}
     restored = Node.from_snapshot(loaded.layers[layer_key(0, "root")])
-    assert restored.operator().name == "primitive"
+    assert cast(_PickleTensor, restored.operator()).name == "primitive"
     assert restored.info["direct_gap"] == 0.2
 
 
@@ -103,7 +104,10 @@ def test_format_cycle_table() -> None:
 
 def test_keyboard_interrupt_writes_interrupted_node_html_and_summary(tmp_path: Path) -> None:
     def ok_blocking(node: Node, **_params: Any) -> Branch:
-        return Branch(data={"H": _PickleTensor("blocked")}, info={"direct_gap": 0.5})
+        return Branch(
+            data={"H": cast(TensorLike, _PickleTensor("blocked"))},
+            info={"direct_gap": 0.5},
+        )
 
     def interrupt_wannier(node: Node, **_params: Any) -> Branch:
         raise KeyboardInterrupt("user pressed Ctrl+C")
@@ -114,7 +118,7 @@ def test_keyboard_interrupt_writes_interrupted_node_html_and_summary(tmp_path: P
     store = RunStore(tmp_path, config={"shape": [2, 2], "cycles": 2})
 
     def build_root(s: RunStore) -> tuple[Node, Node | None]:
-        root = Node.new(name="demo", operator=_PickleTensor("H0"))
+        root = Node.new(name="demo", operator=cast(TensorLike, _PickleTensor("H0")))
         s.add_layer(root, 0, "root")
         return root, None
 
@@ -158,7 +162,10 @@ def test_keyboard_interrupt_writes_interrupted_node_html_and_summary(tmp_path: P
 
 def test_resume_rebuilds_full_history_chain_and_marks_resumed_anchor(tmp_path: Path) -> None:
     def ok_step(node: Node, **_params: Any) -> Branch:
-        return Branch(data={"H": _PickleTensor("H_step")}, info={"direct_gap": 0.4})
+        return Branch(
+            data={"H": cast(TensorLike, _PickleTensor("H_step"))},
+            info={"direct_gap": 0.4},
+        )
 
     register("test-res-blk", ok_step)
     register("test-res-wan", ok_step)
@@ -168,7 +175,7 @@ def test_resume_rebuilds_full_history_chain_and_marks_resumed_anchor(tmp_path: P
     store1 = RunStore(run1_dir, config={"shape": [2, 2], "cycles": 1})
 
     def build_root(s: RunStore) -> tuple[Node, Node | None]:
-        root = Node.new(name="demo", operator=_PickleTensor("H0"))
+        root = Node.new(name="demo", operator=cast(TensorLike, _PickleTensor("H0")))
         s.add_layer(root, 0, "root")
         return root, None
 

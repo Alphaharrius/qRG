@@ -6,7 +6,6 @@ from typing import Any, cast
 
 import pytest
 
-import qrg.tree as tree_module
 from qrg.strat import register, unregister
 from qrg.tree import Branch, Node, Strategy
 
@@ -181,7 +180,7 @@ def test_get_transform_composes_isometries_and_stops_at_a_fold(
         seen["device"] = device
         return FakeTensor("identity", dims=dims, device=device or "cpu")
 
-    monkeypatch.setattr(tree_module.qten, "eye", eye)
+    monkeypatch.setattr("qrg.tree.qten.eye", eye)
     assert cast(FakeTensor, blocked.get_transform(".wannier")).name == "Wc"
     assert cast(FakeTensor, blocked.get_transform(".")).name == "identity"
     assert seen["dims"] == ("block", "block")

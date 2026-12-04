@@ -7,7 +7,7 @@ from typing import Any, cast
 
 import matplotlib.patheffects as pe
 import networkx as nx  # type: ignore[import-untyped]
-import plotly.graph_objects as go  # type: ignore[import-untyped]
+import plotly.graph_objects as go
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.patches import PathPatch

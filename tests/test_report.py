@@ -35,7 +35,8 @@ def _extract_payload(html_text: str) -> dict[str, Any]:
         re.S,
     )
     assert match is not None
-    return json.loads(match.group(1))
+    payload: dict[str, Any] = json.loads(match.group(1))
+    return payload
 
 
 def test_report_embeds_the_step_on_the_link_and_the_record_on_the_node(

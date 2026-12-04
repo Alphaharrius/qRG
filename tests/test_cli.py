@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
 from qrg import Node
 from qrg.cli import discover_runs, main
 from qrg.runner import RunStore
+from qrg.tree import TensorLike
 
 
 class _FakeData:
@@ -29,7 +30,7 @@ class _FakeTensor:
 def _make_sample_run(base: Path, example: str, stamp: str, *, with_html: bool = False) -> Path:
     run_dir = base / "examples" / example / "figures" / "runs" / stamp
     run_dir.mkdir(parents=True, exist_ok=True)
-    root = Node.new(name=example, operator=_FakeTensor("H0"))
+    root = Node.new(name=example, operator=cast(TensorLike, _FakeTensor("H0")))
     root.record("direct_gap", 0.42)
     root.record("chern", 1)
     store = RunStore(run_dir, config={"shape": [4, 4], "cycles": 2})
@@ -112,7 +113,11 @@ def test_cli_open_interactive_selection_and_webbrowser_mock(
 
     monkeypatch.setenv("DISPLAY", ":0")
     monkeypatch.setattr("builtins.input", lambda _prompt="": "1")
-    monkeypatch.setattr("qrg.cli.webbrowser.open", lambda url: opened_urls.append(url) or True)
+    def _open(url: str) -> bool:
+        opened_urls.append(url)
+        return True
+
+    monkeypatch.setattr("qrg.cli.webbrowser.open", _open)
 
     rc = main(["open", "--build", "--runs-dir", str(tmp_path)])
     assert rc == 0

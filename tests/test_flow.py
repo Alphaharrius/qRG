@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from typing import Any, cast
+
 import plotly.graph_objects as go
 
 from qrg import Node
 from qrg.diagnostics import attach_rg_flow_summary, record_cycle_windows
+from qrg.tree import TensorLike
 
 
 class _Operator:
@@ -28,7 +31,7 @@ class _Path:
     labels = ["A", "B"]
 
 
-def _spectrum(_operator: object) -> dict[str, object]:
+def _spectrum(_operator: object) -> dict[str, Any]:
     return {
         "n_k": 4,
         "n_orbitals": 2,
@@ -46,9 +49,9 @@ def test_flow_summary_reads_the_injected_brillouin_zone_path() -> None:
         seen.append(operator.tag)
         return _Path()
 
-    root = Node.new(name="model", operator=_Operator("initial"))
-    wannier = Node.new(name="wannier", operator=_Operator("courier"))
-    upscale = Node.new(name="upscale", operator=_Operator("upscale"))
+    root = Node.new(name="model", operator=cast(TensorLike, _Operator("initial")))
+    wannier = Node.new(name="wannier", operator=cast(TensorLike, _Operator("courier")))
+    upscale = Node.new(name="upscale", operator=cast(TensorLike, _Operator("upscale")))
     wannier._children["upscale"] = upscale
 
     attach_rg_flow_summary(
@@ -71,7 +74,7 @@ class _Node:
     def __init__(self, operator: object, parent: _Node | None = None) -> None:
         self._operator = operator
         self._parent = parent
-        self.info: dict[str, object] = {}
+        self.info: dict[str, Any] = {}
 
     def is_root(self) -> bool:
         return self._parent is None

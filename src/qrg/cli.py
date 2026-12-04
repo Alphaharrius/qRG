@@ -273,9 +273,7 @@ def _try_attach_model_plots(root: Any, run_dir: Path) -> None:
     example = _infer_example_name(run_dir)
     if example == "haldane" or root.name == "haldane":
         try:
-            from examples.haldane.analysis import (
-                attach_rg_flow_summary,  # type: ignore[import-not-found]
-            )
+            from examples.haldane.analysis import attach_rg_flow_summary
 
             attach_rg_flow_summary(root, wanniers, first_cycle=1, root_stage=None)
             return
@@ -283,9 +281,7 @@ def _try_attach_model_plots(root: Any, run_dir: Path) -> None:
             pass
     if example == "diamondv3" or root.name == "diamondv3":
         try:
-            from examples.diamondv3.analysis import (
-                attach_rg_flow_summary,  # type: ignore[import-not-found]
-            )
+            from examples.diamondv3.analysis import attach_rg_flow_summary
 
             attach_rg_flow_summary(root, wanniers, first_cycle=1, root_stage=None)
             return

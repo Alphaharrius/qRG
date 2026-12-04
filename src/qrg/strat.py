@@ -137,7 +137,7 @@ def _normal_blocking(node: Node, *, factor: int | tuple[int, ...]) -> Branch:
     )
     folded = bandfold(BasisTransform(matrix), node.operator(), opt="both")
     return Branch(
-        data={OPERATOR: cast(TensorLike, folded)},
+        data={OPERATOR: folded},
         info={"factor": scales if not isinstance(factor, int) else factor},
         kind="blocking",
     )
@@ -186,7 +186,7 @@ def _upscale(node: Node, *, factor: int | tuple[int, ...]) -> Branch:
     scales = _axis_scales(node.operator(), factor, step="Upscale")
     enlarged = upsample(node.operator(), scales)
     return Branch(
-        data={OPERATOR: cast(TensorLike, enlarged)},
+        data={OPERATOR: enlarged},
         info={"factor": factor if isinstance(factor, int) else scales},
         kind="upscale",
     )

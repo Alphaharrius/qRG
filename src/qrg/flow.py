@@ -15,6 +15,10 @@ import plotly.graph_objects as go
 from qten.geometries.decay import window_overshoot
 
 
+def _as_mapping(value: object) -> Mapping[str, Any]:
+    return value if isinstance(value, Mapping) else {}
+
+
 def record_cycle_windows(node: Any, spectrum: Callable[[Any], Mapping[str, Any]]) -> None:
     """Parent, blocked, and upscaled gaps for one finished RG cycle.
 
@@ -54,11 +58,11 @@ def flow_physics(
     windows: Mapping[str, Any],
 ) -> dict[str, Any]:
     """Bond amplitudes, spreads, and gaps that the RG-flow table compares."""
-    decay = info.get("hopping_decay") if isinstance(info.get("hopping_decay"), Mapping) else {}
-    bonds = decay.get("bonds") if isinstance(decay.get("bonds"), Mapping) else {}
-    filled = spread.get("frozen_filled") if isinstance(spread.get("frozen_filled"), Mapping) else {}
-    empty = spread.get("frozen_empty") if isinstance(spread.get("frozen_empty"), Mapping) else {}
-    courier = spread.get("courier") if isinstance(spread.get("courier"), Mapping) else {}
+    decay = _as_mapping(info.get("hopping_decay"))
+    bonds = _as_mapping(decay.get("bonds"))
+    filled = _as_mapping(spread.get("frozen_filled"))
+    empty = _as_mapping(spread.get("frozen_empty"))
+    courier = _as_mapping(spread.get("courier"))
     return {
         "gap_k": windows.get("upscale_gap_k", info.get("direct_gap_k")),
         "xi": decay.get("xi"),
@@ -87,9 +91,8 @@ def flow_physics(
 
 def upscale_info(node: Any) -> Mapping[str, Any]:
     child = node.children.get("upscale")
-    if child is not None and not child.failed:
-        return child.info
-    return node.info
+    info = child.info if child is not None and not child.failed else node.info
+    return info if isinstance(info, Mapping) else {}
 
 
 def upscale_operator(node: Any) -> Any | None:

@@ -113,6 +113,7 @@ def test_cli_open_interactive_selection_and_webbrowser_mock(
 
     monkeypatch.setenv("DISPLAY", ":0")
     monkeypatch.setattr("builtins.input", lambda _prompt="": "1")
+
     def _open(url: str) -> bool:
         opened_urls.append(url)
         return True
